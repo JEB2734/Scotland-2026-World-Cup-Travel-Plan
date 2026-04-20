@@ -1,0 +1,480 @@
+
+<style>
+  :root {
+    --nav-bg: #003366;
+    --nav-accent: #005eb8;
+    --scotland-blue: #003f8a;
+    --scotland-light: #e8f0fb;
+    --gold: #c8a84b;
+    --gold-light: #f0e0a0;
+    --match-1: #1a5c2a;
+    --match-2: #1a3c6a;
+    --match-3: #6a1a1a;
+    --text: var(--color-text-primary);
+    --muted: var(--color-text-secondary);
+    --card-bg: var(--color-background-primary);
+    --surface: var(--color-background-secondary);
+    --border: var(--color-border-tertiary);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .planner { font-family: var(--font-sans); width: 100%; }
+  .header {
+    background: var(--scotland-blue);
+    padding: 1.25rem 1.5rem 0;
+    border-radius: var(--border-radius-lg) var(--border-radius-lg) 0 0;
+    color: white;
+  }
+  .header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 1rem; }
+  .flag { font-size: 28px; }
+  .header-titles h1 { font-size: 18px; font-weight: 500; color: white; line-height: 1.2; }
+  .header-titles p { font-size: 12px; color: rgba(255,255,255,0.65); margin-top: 2px; }
+  .badge { display: inline-block; background: var(--gold); color: #3a2800; font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 20px; margin-left: 8px; }
+  .tabs { display: flex; gap: 2px; padding-top: 2px; overflow-x: auto; }
+  .tab {
+    background: none; border: none; color: rgba(255,255,255,0.55);
+    font-size: 12px; font-weight: 500; padding: 8px 14px;
+    border-bottom: 2px solid transparent; cursor: pointer;
+    white-space: nowrap; transition: color 0.15s, border-color 0.15s;
+    font-family: var(--font-sans);
+  }
+  .tab:hover { color: rgba(255,255,255,0.85); }
+  .tab.active { color: white; border-bottom-color: var(--gold); }
+  .panels { padding: 1.5rem; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .match-cards { display: flex; flex-direction: column; gap: 12px; }
+  .match-card { border-radius: var(--border-radius-lg); border: 0.5px solid var(--border); overflow: hidden; }
+  .match-header { padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .match-header.m1 { background: var(--match-1); }
+  .match-header.m2 { background: var(--match-2); }
+  .match-header.m3 { background: var(--match-3); }
+  .match-num { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.7); }
+  .match-date { font-size: 13px; font-weight: 500; color: white; }
+  .match-venue { font-size: 11px; color: rgba(255,255,255,0.65); margin-top: 1px; }
+  .match-body { padding: 14px 16px; background: var(--card-bg); }
+  .match-vs { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 12px; }
+  .team { text-align: center; flex: 1; }
+  .team-flag { font-size: 26px; display: block; }
+  .team-name { font-size: 13px; font-weight: 500; color: var(--text); margin-top: 4px; }
+  .vs-text { font-size: 15px; font-weight: 500; color: var(--muted); }
+  .kickoff { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 12px; padding-bottom: 12px; border-bottom: 0.5px solid var(--border); }
+  .match-tips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tip { background: var(--surface); border-radius: var(--border-radius-md); padding: 8px 10px; }
+  .tip-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 3px; }
+  .tip-val { font-size: 12px; color: var(--text); font-weight: 500; }
+
+  .section-title { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 0.5px solid var(--border); }
+  .timeline { position: relative; padding-left: 24px; }
+  .timeline::before { content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px; width: 1px; background: var(--border); }
+  .tl-item { position: relative; margin-bottom: 16px; }
+  .tl-item:last-child { margin-bottom: 0; }
+  .tl-dot { position: absolute; left: -20px; top: 3px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--card-bg); }
+  .dot-m1 { background: #2a8a3e; }
+  .dot-m2 { background: #2a5ea0; }
+  .dot-m3 { background: #a03030; }
+  .dot-travel { background: var(--gold); }
+  .dot-base { background: var(--color-border-secondary, #888); }
+  .tl-date { font-size: 11px; font-weight: 500; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+  .tl-title { font-size: 13px; font-weight: 500; color: var(--text); margin: 2px 0; }
+  .tl-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .tl-badge { display: inline-block; font-size: 10px; padding: 1px 7px; border-radius: 20px; font-weight: 500; margin-left: 6px; }
+  .badge-match { background: #e8f4ec; color: #1a5c2a; }
+  .badge-travel { background: var(--gold-light); color: #3a2800; }
+  .badge-explore { background: var(--scotland-light); color: var(--scotland-blue); }
+
+  .cost-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .cost-card { background: var(--surface); border-radius: var(--border-radius-md); padding: 10px 12px; text-align: center; }
+  .cost-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .cost-val { font-size: 20px; font-weight: 500; color: var(--text); }
+  .cost-sub { font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .cost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .cost-table th { text-align: left; font-size: 11px; font-weight: 500; color: var(--muted); padding: 6px 8px; border-bottom: 0.5px solid var(--border); }
+  .cost-table td { padding: 8px 8px; border-bottom: 0.5px solid var(--border); color: var(--text); }
+  .cost-table tr:last-child td { border-bottom: none; }
+  .cost-table .r { text-align: right; font-weight: 500; }
+  .cost-table .total-row td { font-weight: 500; background: var(--surface); }
+  .note { font-size: 11px; color: var(--muted); margin-top: 10px; padding: 8px 10px; background: var(--surface); border-radius: var(--border-radius-md); border-left: 3px solid var(--gold); }
+
+  .hotel-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .hotel-card { border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 12px; background: var(--card-bg); }
+  .hotel-city { font-size: 10px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+  .hotel-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .hotel-meta { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .hotel-price { font-size: 15px; font-weight: 500; color: var(--text); margin-top: 6px; }
+  .hotel-tier { display: inline-block; font-size: 10px; padding: 2px 7px; border-radius: 20px; margin-top: 4px; }
+  .tier-lux { background: var(--gold-light); color: #3a2800; }
+  .tier-mid { background: var(--scotland-light); color: var(--scotland-blue); }
+  .tier-bud { background: #e8f4ec; color: #1a5c2a; }
+
+  .pack-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .pack-cat { border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 12px; background: var(--card-bg); }
+  .pack-cat-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 8px; padding-bottom: 6px; border-bottom: 0.5px solid var(--border); }
+  .pack-item { font-size: 12px; color: var(--muted); padding: 3px 0; display: flex; align-items: flex-start; gap: 6px; line-height: 1.4; }
+  .pack-icon { font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+
+  .tip-cards { display: flex; flex-direction: column; gap: 10px; }
+  .tip-card { border: 0.5px solid var(--border); border-radius: var(--border-radius-lg); padding: 14px 16px; background: var(--card-bg); }
+  .tip-card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .tip-card-icon { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .tip-card-title { font-size: 13px; font-weight: 500; color: var(--text); }
+  .tip-card p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+</style>
+
+<div class="planner">
+  <div class="header">
+    <div class="header-top">
+      <div class="flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</div>
+      <div class="header-titles">
+        <h1>Follow Scotland — World Cup 2026 <span class="badge">Group C</span></h1>
+        <p>Boston · Miami &nbsp;·&nbsp; June 11–26, 2026 &nbsp;·&nbsp; Your complete travel plan</p>
+      </div>
+    </div>
+    <nav class="tabs">
+      <button class="tab active" onclick="switchTab('matches',this)">Matches</button>
+      <button class="tab" onclick="switchTab('itinerary',this)">Itinerary</button>
+      <button class="tab" onclick="switchTab('costs',this)">Costs</button>
+      <button class="tab" onclick="switchTab('hotels',this)">Hotels</button>
+      <button class="tab" onclick="switchTab('packing',this)">Packing</button>
+      <button class="tab" onclick="switchTab('tips',this)">Tips</button>
+    </nav>
+  </div>
+
+  <div class="panels">
+
+    <!-- MATCHES -->
+    <div class="panel active" id="panel-matches">
+      <div class="match-cards">
+        <div class="match-card">
+          <div class="match-header m1">
+            <div><div class="match-num">MATCH 1 · GROUP C</div><div class="match-date">Saturday, June 13</div><div class="match-venue">Gillette Stadium, Foxborough MA</div></div>
+            <div style="text-align:right;color:white;font-size:13px;">9:00 PM ET<br><span style="font-size:11px;opacity:0.65;">FS1</span></div>
+          </div>
+          <div class="match-body">
+            <div class="match-vs">
+              <div class="team"><span class="team-flag">🇭🇹</span><div class="team-name">Haiti</div></div>
+              <div class="vs-text">vs</div>
+              <div class="team"><span class="team-flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span><div class="team-name">Scotland</div></div>
+            </div>
+            <div class="kickoff">Kickoff 9:00 PM · Scotland's first World Cup in 28 years</div>
+            <div class="match-tips">
+              <div class="tip"><div class="tip-label">Arrive by</div><div class="tip-val">6:30 PM</div></div>
+              <div class="tip"><div class="tip-label">Transport</div><div class="tip-val">MBTA Rail or Drive</div></div>
+              <div class="tip"><div class="tip-label">Fan zone opens</div><div class="tip-val">4 hrs before</div></div>
+              <div class="tip"><div class="tip-label">Nearest airport</div><div class="tip-val">BOS (30 mi)</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="match-card">
+          <div class="match-header m2">
+            <div><div class="match-num">MATCH 2 · GROUP C</div><div class="match-date">Friday, June 19</div><div class="match-venue">Gillette Stadium, Foxborough MA</div></div>
+            <div style="text-align:right;color:white;font-size:13px;">6:00 PM ET<br><span style="font-size:11px;opacity:0.65;">FOX</span></div>
+          </div>
+          <div class="match-body">
+            <div class="match-vs">
+              <div class="team"><span class="team-flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span><div class="team-name">Scotland</div></div>
+              <div class="vs-text">vs</div>
+              <div class="team"><span class="team-flag">🇲🇦</span><div class="team-name">Morocco</div></div>
+            </div>
+            <div class="kickoff">Kickoff 6:00 PM · 2022 semi-finalists — must-win scenario likely</div>
+            <div class="match-tips">
+              <div class="tip"><div class="tip-label">Arrive by</div><div class="tip-val">3:00 PM</div></div>
+              <div class="tip"><div class="tip-label">Transport</div><div class="tip-val">MBTA Rail or Drive</div></div>
+              <div class="tip"><div class="tip-label">Fan zone opens</div><div class="tip-val">4 hrs before</div></div>
+              <div class="tip"><div class="tip-label">Also in town</div><div class="tip-val">Norway vs France (Jun 19)</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="match-card">
+          <div class="match-header m3">
+            <div><div class="match-num">MATCH 3 · GROUP C</div><div class="match-date">Wednesday, June 24</div><div class="match-venue">Hard Rock Stadium, Miami FL</div></div>
+            <div style="text-align:right;color:white;font-size:13px;">6:00 PM ET<br><span style="font-size:11px;opacity:0.65;">FOX</span></div>
+          </div>
+          <div class="match-body">
+            <div class="match-vs">
+              <div class="team"><span class="team-flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span><div class="team-name">Scotland</div></div>
+              <div class="vs-text">vs</div>
+              <div class="team"><span class="team-flag">🇧🇷</span><div class="team-name">Brazil</div></div>
+            </div>
+            <div class="kickoff">Kickoff 6:00 PM · The Seleção — Scotland's biggest ever group stage test</div>
+            <div class="match-tips">
+              <div class="tip"><div class="tip-label">Arrive by</div><div class="tip-val">3:00 PM</div></div>
+              <div class="tip"><div class="tip-label">Stadium</div><div class="tip-val">Hard Rock Stadium</div></div>
+              <div class="tip"><div class="tip-label">Nearest airport</div><div class="tip-val">MIA (8 mi)</div></div>
+              <div class="tip"><div class="tip-label">City</div><div class="tip-val">Miami Gardens, FL</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ITINERARY -->
+    <div class="panel" id="panel-itinerary">
+      <p class="section-title">Day-by-day travel plan</p>
+      <div class="timeline">
+
+        <div class="tl-item"><div class="tl-dot dot-travel"></div>
+          <div class="tl-date">Fri Jun 12</div>
+          <div class="tl-title">Arrive in Boston <span class="tl-badge badge-travel">Travel day</span></div>
+          <div class="tl-desc">Fly into Boston Logan (BOS). Check in at your hotel near Gillette Stadium or in Back Bay. Walk the Freedom Trail or grab dinner in the North End — best cannoli in America, and excellent pre-match carb loading.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-m1"></div>
+          <div class="tl-date">Sat Jun 13</div>
+          <div class="tl-title">Scotland vs Haiti — 9:00 PM ET <span class="tl-badge badge-match">Match day 1</span></div>
+          <div class="tl-desc">Spend the afternoon in Boston — Fenway area or Faneuil Hall. Head to Gillette by 5–6 PM for the fan zone. MBTA Commuter Rail runs special event trains from South Station. Expect a massive tartan army turnout. Scotland must win this one.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-base"></div>
+          <div class="tl-date">Sun Jun 14</div>
+          <div class="tl-title">Rest day — explore Boston <span class="tl-badge badge-explore">Explore</span></div>
+          <div class="tl-desc">Recovery day. Head into Boston: Fenway Park tour, the Seaport, Harvard Square in Cambridge, or a Red Sox game if they're home. Boston in June is outstanding — long sunny days, excellent pub scene.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-base"></div>
+          <div class="tl-date">Mon–Thu Jun 15–18</div>
+          <div class="tl-title">Boston base camp days <span class="tl-badge badge-explore">Explore</span></div>
+          <div class="tl-desc">Optional day trips: Salem (30 min), Cape Cod (1.5 hrs), Newport RI (1 hr). Or catch other group stage matches nearby — England vs Ghana is at Gillette Jun 23. The World Cup buzz in Boston will be immense all month.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-m2"></div>
+          <div class="tl-date">Fri Jun 19</div>
+          <div class="tl-title">Scotland vs Morocco — 6:00 PM ET <span class="tl-badge badge-match">Match day 2</span></div>
+          <div class="tl-desc">Big one. Arrive at Gillette by 2–3 PM — afternoon kickoff means you'll want to be settled in early. This is very likely a must-win for Scotland to advance. Patriot Place bars and the fan zone will be electric pre-match.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-travel"></div>
+          <div class="tl-date">Sat–Mon Jun 20–22</div>
+          <div class="tl-title">Fly Boston → Miami <span class="tl-badge badge-travel">Travel</span></div>
+          <div class="tl-desc">Fly from BOS to MIA — roughly 3.5 hours, multiple daily nonstop flights. Book well in advance; World Cup surge pricing kicks in. Check in to Miami hotel. Use these days to settle in: South Beach, Wynwood, Little Havana, or just decompress by the pool. Miami in June is hot and humid — plan indoor activities midday.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-base"></div>
+          <div class="tl-date">Tue–Wed Jun 23–24</div>
+          <div class="tl-title">Miami pre-match build-up <span class="tl-badge badge-explore">Explore</span></div>
+          <div class="tl-desc">Explore Coconut Grove, Coral Gables, or the Everglades. Miami has a massive Brazilian community — the buzz around the Brazil match will be unlike anything else. Find a Scotland fan meetup or bar crawl on the morning of June 24.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-m3"></div>
+          <div class="tl-date">Wed Jun 24</div>
+          <div class="tl-title">Scotland vs Brazil — 6:00 PM ET <span class="tl-badge badge-match">Match day 3</span></div>
+          <div class="tl-desc">Hard Rock Stadium, Miami Gardens. Arrive by 2:30 PM. Uber/Lyft recommended over driving — parking is limited and expensive. The last group game — Scotland needs a result. Whatever happens, this is a once-in-a-generation occasion for the Tartan Army.</div>
+        </div>
+
+        <div class="tl-item"><div class="tl-dot dot-travel"></div>
+          <div class="tl-date">Thu Jun 25+</div>
+          <div class="tl-title">Fly home or extend <span class="tl-badge badge-travel">Depart</span></div>
+          <div class="tl-desc">If Scotland advances — book flexible return tickets now! The Round of 32 begins June 29. If flying home, Miami airport is about 20–30 minutes from Hard Rock Stadium. Book the morning flight to give yourself a buffer.</div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COSTS -->
+    <div class="panel" id="panel-costs">
+      <p class="section-title">Estimated budget — per person (USD)</p>
+      <div class="cost-summary">
+        <div class="cost-card"><div class="cost-label">Total est.</div><div class="cost-val">$4,200</div><div class="cost-sub">per person</div></div>
+        <div class="cost-card"><div class="cost-label">Flights</div><div class="cost-val">$650</div><div class="cost-sub">round-trip + BOS-MIA</div></div>
+        <div class="cost-card"><div class="cost-label">Hotels</div><div class="cost-val">$2,100</div><div class="cost-sub">~13 nights</div></div>
+        <div class="cost-card"><div class="cost-label">Food & fun</div><div class="cost-val">$1,000</div><div class="cost-sub">est. 13 days</div></div>
+      </div>
+      <table class="cost-table">
+        <thead><tr><th>Item</th><th>Notes</th><th class="r">Est. Cost</th></tr></thead>
+        <tbody>
+          <tr><td>Transatlantic flight (return)</td><td>Book early — Jun is peak WC surge</td><td class="r">~$900–1,400</td></tr>
+          <tr><td>Boston hotel (8 nights)</td><td>Foxborough/Back Bay, World Cup rates</td><td class="r">~$1,200–1,800</td></tr>
+          <tr><td>BOS → MIA flight (one-way)</td><td>Southwest/JetBlue, book ASAP</td><td class="r">~$150–300</td></tr>
+          <tr><td>Miami hotel (5 nights)</td><td>Near Hard Rock or South Beach</td><td class="r">~$700–1,200</td></tr>
+          <tr><td>Match tickets (3 games)</td><td>Official FIFA resale, Group C</td><td class="r">~$400–900</td></tr>
+          <tr><td>Food & drink (13 days)</td><td>$70–90/day average</td><td class="r">~$900–1,200</td></tr>
+          <tr><td>Transport (trains, Uber, parking)</td><td>MBTA rail + Miami rideshare</td><td class="r">~$150–250</td></tr>
+          <tr><td>Scotland merch & souvenirs</td><td>Scarf, kit, replica strip</td><td class="r">~$100–200</td></tr>
+          <tr class="total-row"><td>Total estimate</td><td>Mid-range traveler</td><td class="r">$3,500–6,000+</td></tr>
+        </tbody>
+      </table>
+      <div class="note">Ticket prices not included above — official FIFA tickets for Group C games sold via FIFA.com. Prices vary widely. World Cup hotel rates are already elevated; book immediately if you haven't. BOS-MIA one-way flights currently from ~$109 (Southwest) to $197 (AA) — book now before surge.</div>
+    </div>
+
+    <!-- HOTELS -->
+    <div class="panel" id="panel-hotels">
+      <p class="section-title">Boston area — base for matches 1 & 2</p>
+      <div class="hotel-cards" style="margin-bottom:1.5rem;">
+        <div class="hotel-card">
+          <div class="hotel-city">Foxborough — at stadium</div>
+          <div class="hotel-name">Renaissance Boston Patriot Place</div>
+          <div class="hotel-meta">Walking distance to Gillette<br>4-diamond rated<br>Stadium views, great dining</div>
+          <div class="hotel-price">$300–500/night</div>
+          <span class="hotel-tier tier-lux">Luxury</span>
+        </div>
+        <div class="hotel-card">
+          <div class="hotel-city">Foxborough — at stadium</div>
+          <div class="hotel-name">Hilton Garden Inn Foxborough Patriot Place</div>
+          <div class="hotel-meta">Steps from Gillette Stadium<br>Modern amenities, on-site dining<br>Perfect game-day location</div>
+          <div class="hotel-price">$200–350/night</div>
+          <span class="hotel-tier tier-mid">Mid-range</span>
+        </div>
+        <div class="hotel-card">
+          <div class="hotel-city">Foxborough — near stadium</div>
+          <div class="hotel-name">Home2 Suites by Hilton Foxboro</div>
+          <div class="hotel-meta">Suite-style rooms<br>Short drive to Gillette<br>More affordable option</div>
+          <div class="hotel-price">$150–250/night</div>
+          <span class="hotel-tier tier-bud">Value</span>
+        </div>
+        <div class="hotel-card">
+          <div class="hotel-city">Boston — city access</div>
+          <div class="hotel-name">Back Bay / South Station hotels</div>
+          <div class="hotel-meta">MBTA rail to Gillette<br>Easy sightseeing base<br>Marriott, Hilton, Hyatt options</div>
+          <div class="hotel-price">$250–450/night</div>
+          <span class="hotel-tier tier-mid">Mid-range</span>
+        </div>
+      </div>
+      <p class="section-title">Miami — base for match 3</p>
+      <div class="hotel-cards">
+        <div class="hotel-card">
+          <div class="hotel-city">Miami Beach</div>
+          <div class="hotel-name">South Beach hotels</div>
+          <div class="hotel-meta">20–30 min to Hard Rock<br>Ocean Drive, nightlife, beach<br>Best WC atmosphere</div>
+          <div class="hotel-price">$200–500/night</div>
+          <span class="hotel-tier tier-lux">Best vibe</span>
+        </div>
+        <div class="hotel-card">
+          <div class="hotel-city">Miami Gardens — near stadium</div>
+          <div class="hotel-name">Marriott / Hilton Miami Gardens</div>
+          <div class="hotel-meta">5–10 min to Hard Rock<br>Practical, no traffic stress<br>Better rates than South Beach</div>
+          <div class="hotel-price">$150–300/night</div>
+          <span class="hotel-tier tier-mid">Practical</span>
+        </div>
+        <div class="hotel-card">
+          <div class="hotel-city">Downtown Miami / Brickell</div>
+          <div class="hotel-name">Downtown area hotels</div>
+          <div class="hotel-meta">Metro access to stadium<br>Great restaurant scene<br>Bayside Marketplace nearby</div>
+          <div class="hotel-price">$180–380/night</div>
+          <span class="hotel-tier tier-mid">City base</span>
+        </div>
+      </div>
+      <div class="note" style="margin-top:12px;">Book hotels immediately — World Cup demand is extreme. Foxborough properties near Gillette book out months in advance for match days. Flexible cancellation rates are worth the small premium at this stage.</div>
+    </div>
+
+    <!-- PACKING -->
+    <div class="panel" id="panel-packing">
+      <p class="section-title">What to pack for 13 days — Boston + Miami in June</p>
+      <div class="pack-grid">
+        <div class="pack-cat">
+          <div class="pack-cat-title">Scotland kit</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Scotland home shirt (x2)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Scotland scarf (essential)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Tartan face paint / flags</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Scotland cap or hat</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Kilt (optional but legendary)</div>
+        </div>
+        <div class="pack-cat">
+          <div class="pack-cat-title">Clothing</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Light shorts (5–6 pairs)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>T-shirts / casual tops</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Light rain jacket (Boston)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>One smart casual outfit</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Swimwear (Miami)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Comfortable walking shoes</div>
+        </div>
+        <div class="pack-cat">
+          <div class="pack-cat-title">Stadium must-haves</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Clear bag (12x6x12 max)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Phone + portable charger</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Mobile tickets (no screenshots)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Sunscreen (SPF 50+)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Light waterproof (night game)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Cash (some vendors)</div>
+        </div>
+        <div class="pack-cat">
+          <div class="pack-cat-title">Health & comfort</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Sunscreen SPF 50+ (Miami)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Insect repellent</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Blister plasters</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Ibuprofen / paracetamol</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Electrolyte tablets (heat)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Reusable water bottle</div>
+        </div>
+        <div class="pack-cat">
+          <div class="pack-cat-title">Documents & money</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Passport (valid 6+ months)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>ESTA (US visa waiver)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Travel insurance docs</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Match tickets (FIFA app)</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Low-fee travel card</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Hotel confirmations</div>
+        </div>
+        <div class="pack-cat">
+          <div class="pack-cat-title">Tech & extras</div>
+          <div class="pack-item"><span class="pack-icon">•</span>US plug adaptor</div>
+          <div class="pack-item"><span class="pack-icon">•</span>International SIM or eSIM</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Noise-cancelling earphones</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Foldable daypack</div>
+          <div class="pack-item"><span class="pack-icon">•</span>Wet bag (Miami beach)</div>
+        </div>
+      </div>
+      <div class="note" style="margin-top:12px;">Gillette Stadium enforces a strict clear bag policy — all bags must be clear plastic, vinyl or PVC (12x6x12 max) or a small clutch (4.5x6.5x2). Hard Rock Stadium has similar rules. Buy a compliant clear bag before you travel.</div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="panel" id="panel-tips">
+      <p class="section-title">Agent's top tips</p>
+      <div class="tip-cards">
+        <div class="tip-card">
+          <div class="tip-card-header">
+            <div class="tip-card-icon" style="background:var(--gold-light);">🎟</div>
+            <div class="tip-card-title">Buy match tickets now via FIFA.com only</div>
+          </div>
+          <p>Official FIFA tickets are sold exclusively at FIFA.com. Group C includes Scotland vs Brazil — one of the most sought-after tickets in the tournament. Avoid third-party scalpers; fraudulent tickets are rampant. Sign up for FIFA alerts immediately if you haven't purchased yet.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-header">
+            <div class="tip-card-icon" style="background:var(--scotland-light);">🚂</div>
+            <div class="tip-card-title">MBTA commuter rail is your best friend in Boston</div>
+          </div>
+          <p>Gillette Stadium is served by MBTA Providence/Stoughton line special event trains from South Station. On match days, driving will be brutal — roads around Foxborough clog hours before kickoff. Buy a CharlieCard and take the train. It drops you right at Patriot Place.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-header">
+            <div class="tip-card-icon" style="background:#e8f4ec;">✈️</div>
+            <div class="tip-card-title">Book BOS to MIA flight ASAP — World Cup pricing is live</div>
+          </div>
+          <p>Southwest currently shows one-way BOS to MIA from ~$109 for June, but World Cup surge pricing is already beginning. The window between June 19 (match 2) and June 24 (match 3) is tight. Book a June 20–22 departure to give yourself time to settle in Miami. American Airlines nonstop is ~3.5 hours.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-header">
+            <div class="tip-card-icon" style="background:#fdecea;">🌡️</div>
+            <div class="tip-card-title">Miami in June: heat is serious, plan around it</div>
+          </div>
+          <p>Miami in late June averages 88°F with high humidity. Hard Rock Stadium kicks off at 6 PM, which helps — the worst heat breaks by then. Still, hydrate aggressively all day. Wear light, moisture-wicking fabric. Sunscreen at the stadium is essential — afternoon arrival for pre-match means direct sun exposure.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-header">
+            <div class="tip-card-icon" style="background:var(--gold-light);">🍺</div>
+            <div class="tip-card-title">Find the Tartan Army gathering spots early</div>
+          </div>
+          <p>The Tartan Army typically coordinates fan pubs and pre-match meetups via Scotland Supporters Club chapters. In Boston, check out Irish/Scottish pubs around Faneuil Hall and Back Bay. In Miami, Wynwood and Brickell will have official fan zones. Connecting with fellow Scotland supporters before the game makes the whole experience electric.</p>
+        </div>
+        <div class="tip-card">
+          <div class="tip-card-header">
+            <div class="tip-card-icon" style="background:var(--scotland-light);">📱</div>
+            <div class="tip-card-title">Have flexible return tickets — Scotland might advance</div>
+          </div>
+          <p>If Scotland wins Group C or finishes in the top 8 third-place teams, the Round of 32 begins June 29. Don't book a fixed return flight home for June 25 — leave yourself the option to extend. Book changeable fare flights home or plan a buffer week. Hope for the best, book for it.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function switchTab(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
